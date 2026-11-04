@@ -1,5 +1,6 @@
 import React from 'react'
 import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer'
+import { TERMS_FORMS } from '@/lib/terms/names'
 import type { Client, CompanyProfile } from '@/lib/types'
 import { formatZip } from '@/lib/terms/parties'
 import { FEE_TITLES, isFeeKind, type FeeKind } from '@/lib/reminders/fees'
@@ -112,8 +113,8 @@ export default function SettlementTemplate({ doc, client, companyProfile, invoic
   const dayTo = tv.day_to ?? '30'
 
   const termsLine = order
-    ? `Podle podmínek spolupráce${order.termsVersion ? ` v${order.termsVersion}` : ''} potvrzených v objednávce č. ${order.number}${order.confirmedDate ? ` dne ${order.confirmedDate}` : ''}, čl. ${paragraph}.`
-    : `Podle podmínek spolupráce, čl. ${paragraph}.`
+    ? `Podle ${TERMS_FORMS.genitive}${order.termsVersion ? ` v${order.termsVersion}` : ''} potvrzených v objednávce č. ${order.number}${order.confirmedDate ? ` dne ${order.confirmedDate}` : ''}, čl. ${paragraph}.`
+    : `Podle ${TERMS_FORMS.genitive}, čl. ${paragraph}.`
 
   return (
     <Document title={`${title} ${doc.number}`}>

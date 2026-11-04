@@ -1,6 +1,7 @@
 // Plán jedné upomínky: způsobilost k poplatkům a dlužná částka. Čistá funkce, nic nezapisuje.
 import { FEES_ENABLED } from './config'
 import type { EffectiveTerms } from '../terms/effective'
+import { TERMS_ABBR } from '@/lib/terms/names'
 
 export interface PlanInvoice {
   workspace_id: string
@@ -87,7 +88,7 @@ export function buildReminderPlan(args: {
   else if (order.workspace_id !== invoice.workspace_id) feeReason = 'Objednávka patří do jiného workspace'
   else if (!invoice.client_id || order.client_id !== invoice.client_id) feeReason = 'Objednávka patří jinému klientovi'
   else if (!order.terms_values?.terms_effective || !versionAtLeast(effective.version, MIN_FEES_TERMS_VERSION)) {
-    feeReason = `Podmínky starší než v${MIN_FEES_TERMS_VERSION} nebo bez efektivních hodnot`
+    feeReason = `${TERMS_ABBR} starší než v${MIN_FEES_TERMS_VERSION} nebo bez efektivních hodnot`
   } else if (currency !== 'CZK') feeReason = 'Faktura není v CZK'
 
   const eligibleForFees = feeReason === null

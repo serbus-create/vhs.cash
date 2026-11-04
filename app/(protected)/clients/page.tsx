@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { Client } from '@/lib/types'
 import { useUserRole } from '@/lib/useUserRole'
 import { entityTypeFromLegalForm } from '@/lib/ares-entity'
+import { TERMS_ABBR } from '@/lib/terms/names'
 
 const EMPTY_FORM = {
   name: '', ico: '', dic: '', address: '', city: '', zip: '', email: '', phone: '',
@@ -432,7 +433,7 @@ export default function ClientsPage() {
 
                 {form.entity_type === 'firma' && (
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1.5">Zástupce (pro podmínky spolupráce)</label>
+                    <label className="block text-xs font-medium text-gray-600 mb-1.5">Zástupce (pro {TERMS_ABBR})</label>
                     <textarea
                       value={form.represented_by}
                       onChange={(e) => setForm((f) => ({ ...f, represented_by: e.target.value }))}
@@ -452,7 +453,7 @@ export default function ClientsPage() {
                   <FormField label="Kontaktní osoba" placeholder="Jméno a příjmení" {...field('contact_name')} />
                   <FormField label="E-mail kontaktní osoby" placeholder="jmeno@firma.cz" {...field('contact_email')} />
                 </div>
-                <p className="-mt-2 text-xs text-gray-500">Použije se v objednávkách k potvrzení podmínek. Nepovinné.</p>
+                <p className="-mt-2 text-xs text-gray-500">Použije se v objednávkách k potvrzení {TERMS_ABBR}. Nepovinné.</p>
               </div>
 
               {error && <p className="text-red-500 text-sm mt-4">{error}</p>}

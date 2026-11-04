@@ -175,7 +175,7 @@ function ClauseText({ text }: { text: string }) {
 }
 
 /**
- * Podmínky spolupráce malým písmem ve dvou sloupcích na jedné až dvou stránkách A4.
+ * Všeobecné obchodní podmínky malým písmem ve dvou sloupcích na jedné až dvou stránkách A4.
  * Vrací jen <Page> (bez <Document>), aby šly za stranu nabídky s jedním číslováním stran.
  */
 export default function QuoteTermsPages({
@@ -184,7 +184,7 @@ export default function QuoteTermsPages({
   fontSize,
 }: {
   result: RenderResult
-  /** levá část patičky, např. "Cenová nabídka CN-2026-001 | Podmínky spolupráce v1.1" */
+  /** levá část patičky, např. "Cenová nabídka CN-2026-001 | Všeobecné obchodní podmínky v1.2" */
   footerLabel: string
   /** vynucená velikost písma; jinak se zvolí 7 až 6,5 pt podle délky textu */
   fontSize?: number

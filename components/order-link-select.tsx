@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { formatDate } from '@/lib/utils'
 import { readEffectiveTerms } from '@/lib/terms/effective'
+import { TERMS_ABBR } from '@/lib/terms/names'
 
 export interface LinkableOrder {
   id: string
@@ -52,16 +53,16 @@ export default function OrderLinkSelect({ workspaceId, clientId, value, onChange
   )
   const selected = orders.find((o) => o.id === value) ?? null
 
-  let info = 'Bez potvrzených podmínek: upomínky se posílají ručně po staru (Upomínky, Faktury bez objednávky), bez smluvních pokut'
+  let info = `Bez potvrzených ${TERMS_ABBR}: upomínky se posílají ručně po staru (Upomínky, Faktury bez objednávky), bez smluvních pokut`
   if (selected) {
     const version = readEffectiveTerms(selected.terms_values).version
-    info = `Podmínky${version ? ` v${version}` : ''} potvrzeny ${formatDate(selected.confirmed_at)}; při prodlení se účtují smluvní pokuty podle čl. 6`
+    info = `${TERMS_ABBR}${version ? ` v${version}` : ''} potvrzeny ${formatDate(selected.confirmed_at)}; při prodlení se účtují smluvní pokuty podle čl. 6`
   }
 
   return (
     <div className="col-span-2">
       <label className="block text-xs font-medium text-gray-600 mb-1.5">
-        Objednávka s podmínkami
+        Objednávka s {TERMS_ABBR}
         <span className="ml-1.5 text-gray-400 font-normal">nepovinné</span>
       </label>
       <select

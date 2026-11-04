@@ -1,3 +1,4 @@
+import { TERMS_NAME } from '@/lib/terms/names'
 export function monthLabel(year: number, month: number): string {
   const raw = new Date(year, month - 1, 1).toLocaleDateString('cs-CZ', {
     month: 'long',
@@ -33,7 +34,7 @@ export const TYPE_LABELS: Record<string, string> = {
   faktura: 'Faktura',
   nabidka: 'Cenová nabídka',
   objednavka: 'Objednávka',
-  podminky: 'Podmínky spolupráce',
+  podminky: TERMS_NAME,
   vyuctovani: 'Vyúčtování',
 }
 

@@ -66,7 +66,7 @@ export async function GET(req: Request) {
   return new NextResponse(new Uint8Array(pdf), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': 'inline; filename="podminky-spoluprace-nahled.pdf"',
+      'Content-Disposition': 'inline; filename="vop-nahled.pdf"',
       'X-Terms-Missing': missing.join(','),
     },
   })

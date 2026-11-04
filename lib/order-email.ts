@@ -1,5 +1,7 @@
 // E-mail s objednávkou k potvrzení (šablona). Jen sestavuje obsah, nic neodesílá.
 
+import { TERMS_FORMS } from '@/lib/terms/names'
+
 const LOGO_URL = 'https://vhs-cash.vercel.app/vhs-logo-black.png'
 const ORANGE = '#F04E12'
 
@@ -38,14 +40,14 @@ export function buildOrderEmail({ docNumber, confirmUrl }: { docNumber: string; 
 
   const text = `Dobrý den,
 
-v příloze posílám objednávku č. ${docNumber} a podmínky spolupráce. Prosím o jejich potvrzení jedním z těchto způsobů:
+v příloze posílám objednávku č. ${docNumber} a ${TERMS_FORMS.accusative}. Prosím o jejich potvrzení jedním z těchto způsobů:
 
 1) KLIKNUTÍM NA ODKAZ (doporučujeme)
 Zkontrolujete údaje, doplníte jméno a funkci a potvrdíte. Je to nejrychlejší cesta.
 Zkontrolovat a potvrdit: ${confirmUrl}
 
 2) Odpovědí na tento e-mail
-Napíšete „Souhlasím s objednávkou a podmínkami spolupráce“ a uvedete své jméno a funkci.
+Napíšete „Souhlasím s objednávkou a ${TERMS_FORMS.instrumental}“ a uvedete své jméno a funkci.
 
 Po potvrzení Vám zašlu kopii s potvrzením. Odkaz je platný 30 dnů.
 
@@ -67,7 +69,7 @@ ${ORDER_SIGNATURE_TEXT}`
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;">
 <tr><td style="${font}font-size:15px;line-height:1.5;color:#111111;">
 <p style="${p}">Dobrý den,</p>
-<p style="${p}">v příloze posílám objednávku č. <strong>${num}</strong> a podmínky spolupráce. Prosím o jejich potvrzení jedním z těchto způsobů:</p>
+<p style="${p}">v příloze posílám objednávku č. <strong>${num}</strong> a ${TERMS_FORMS.accusative}. Prosím o jejich potvrzení jedním z těchto způsobů:</p>
 
 <!-- Způsob 1: doporučený, výrazný -->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px 0;">
@@ -92,7 +94,7 @@ ${ORDER_SIGNATURE_TEXT}`
 <td width="5" bgcolor="#CCCCCC" style="background:#CCCCCC;font-size:0;line-height:0;">&nbsp;</td>
 <td bgcolor="#F6F6F6" style="background:#F6F6F6;padding:12px 18px;${font}font-size:14px;line-height:1.5;color:#444444;">
 <div style="margin:0 0 4px 0;font-size:15px;font-weight:bold;color:#444444;">2. Odpovědí na tento e-mail</div>
-<div style="margin:0;">Napíšete <strong>„Souhlasím s objednávkou a podmínkami spolupráce“</strong> a uvedete své jméno a funkci.</div>
+<div style="margin:0;">Napíšete <strong>„Souhlasím s objednávkou a ${TERMS_FORMS.instrumental}“</strong> a uvedete své jméno a funkci.</div>
 </td>
 </tr>
 </table>

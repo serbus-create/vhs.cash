@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import ThankYou from './thank-you'
+import { TERMS_FORMS } from '@/lib/terms/names'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^[0-9 +()\-]+$/
@@ -118,7 +119,7 @@ export default function ConfirmForm({
           {busy ? 'Potvrzuji…' : 'Potvrdit objednávku'}
         </button>
         <p className="text-xs text-gray-500 mt-2">
-          Při potvrzení se uloží čas, IP adresa, Vaše údaje a znění podmínek jako doklad o uzavření zakázky.
+          Při potvrzení se uloží čas, IP adresa, Vaše údaje a znění {TERMS_FORMS.genitive} jako doklad o uzavření zakázky.
         </p>
       </div>
     </form>

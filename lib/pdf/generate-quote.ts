@@ -7,6 +7,7 @@ import QuoteTermsPages from '@/components/pdf/quote-terms-page'
 import { buildOrderTerms, loadOrderPdfInput } from '@/lib/pdf/generate-order'
 import { quoteValidUntil } from '@/lib/utils'
 import { TERMS_TEMPLATE_VERSION } from '@/lib/terms/template'
+import { TERMS_NAME } from '@/lib/terms/names'
 
 // Výchozí záloha z ceny bez DPH, stejně jako u pevné ceny objednávky
 const QUOTE_DEPOSIT_PERCENT = '40'
@@ -52,7 +53,7 @@ export async function generateQuotePdf(
       quote: { validUntil: formatValidUntil(doc.issue_date), footerLabel: label },
       extraPages: React.createElement(QuoteTermsPages, {
         result: built.result,
-        footerLabel: `${label} | Podmínky spolupráce v${TERMS_TEMPLATE_VERSION}`,
+        footerLabel: `${label} | ${TERMS_NAME} v${TERMS_TEMPLATE_VERSION}`,
       }),
     }) as unknown as React.ReactElement,
   )

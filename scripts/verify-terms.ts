@@ -1,13 +1,14 @@
-// Kontrola modulu podmínek spolupráce. Spuštění: npx tsx scripts/verify-terms.ts
+// Kontrola modulu všeobecných obchodních podmínek (VOP). Spuštění: npx tsx scripts/verify-terms.ts
 // Skript nic nezapisuje do databáze. Uloží ukázkové znění do terms-review.txt.
 
 import { writeFileSync } from 'fs'
-import { TERMS_ARTICLES, TERMS_TEMPLATE_VERSION } from '../lib/terms/template'
+import { TERMS_ARTICLES, TERMS_TEMPLATE_VERSION, TERMS_TITLE } from '../lib/terms/template'
 import { TERMS_DEFAULTS, TERMS_REQUIRED_VARIABLES } from '../lib/terms/defaults'
 import { extractVariables, renderTerms, renderTermsToText, MISSING_PLACEHOLDER } from '../lib/terms/render'
 import { buildPartyIdentification } from '../lib/terms/parties'
 import { termsHash } from '../lib/terms/hash'
 import { readEffectiveTerms } from '../lib/terms/effective'
+import { consentText } from '../lib/public-order'
 
 let failures = 0
 function check(name: string, ok: boolean, detail = ''): void {
@@ -117,7 +118,10 @@ check('Čl. 6.4 denní pokuta 0,1 % od 22. dne', fullText.includes('Od 22. dne p
 check('Čl. 6.6 předání právníkovi po 30. dni', fullText.includes('do 30. dne po splatnosti, předá dodavatel pohledávku právnímu zástupci'))
 check('Čl. 6.7 vyúčtování není faktura', fullText.includes('vyúčtuje samostatným dokladem, který není fakturou'))
 check('Staré znění čl. 6.2 je pryč', !fullText.includes('upomínky 7, 15 a 22'))
-check('Verze šablony je 1.1', TERMS_TEMPLATE_VERSION === '1.1')
+check('Verze šablony je 1.2', TERMS_TEMPLATE_VERSION === '1.2')
+check('Nadpis šablony je Všeobecné obchodní podmínky', TERMS_TITLE === 'Všeobecné obchodní podmínky' && renderTerms(values).title === 'Všeobecné obchodní podmínky')
+check('Čl. 1.1 začíná větou o všeobecných obchodních podmínkách', TERMS_ARTICLES[0].clauses[0].text.startsWith('Tyto všeobecné obchodní podmínky (dále jen „podmínky“) upravují spolupráci mezi dodavatelem a klientem. Dodavatel:'))
+check('Věta o souhlasu se shoduje s uloženým textem souhlasu', consentText('OB-2026-001') === 'Souhlasím se všeobecnými obchodními podmínkami a s objednávkou č. OB-2026-001, prohlašuji, že jsem oprávněn za klienta jednat.')
 
 // 8. Otisk je stálý a závisí na textu
 const h1 = termsHash(fullText)
@@ -134,8 +138,8 @@ check(
   defEff.fee1 === 500 && defEff.fee2 === 1000 && defEff.feeTotal === 1500 && defEff.statutoryFee === 1200 && defEff.dailyPenaltyPercent === 0.1,
 )
 check('Efektivní: chybějící terms_effective = výchozí', same(readEffectiveTerms({ cena_rezim: 'pevna' }), defEff))
-const overridden = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, poplatek_1: '300', terms_version: '1.1' }) })
-check('Efektivní: přepsání fee1 na "300"', overridden.fee1 === 300 && overridden.fee2 === 1000 && overridden.version === '1.1')
+const overridden = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, poplatek_1: '300', terms_version: '1.2' }) })
+check('Efektivní: přepsání fee1 na "300"', overridden.fee1 === 300 && overridden.fee2 === 1000 && overridden.version === '1.2')
 const spaced = readEffectiveTerms({
   terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, zakonna_nahrada: '1\u00a0200', poplatek_2: '2 000', pokuta_prodleni: '0,25' }),
 })

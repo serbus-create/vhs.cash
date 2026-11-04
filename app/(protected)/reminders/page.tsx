@@ -8,6 +8,7 @@ import { useUserRole } from '@/lib/useUserRole'
 import { daysBetween, todayPrague } from '@/lib/reminders/schedule'
 import { REMINDER_FROM, REMINDER_REPLY_TO } from '@/lib/reminders/config'
 import type { ReminderPlan } from '@/lib/reminders/plan'
+import { TERMS_ABBR, TERMS_FORMS } from '@/lib/terms/names'
 
 type Tab = 'queue' | 'sent' | 'skipped' | 'fees'
 type EventTab = Exclude<Tab, 'fees'>
@@ -233,7 +234,7 @@ export default function RemindersQueuePage() {
         ))}
       </div>
       <p className="text-xs text-gray-400 -mt-3">
-        Ve frontě jsou faktury navázané na objednávku s podmínkami. Ostatní faktury se upomínají ručně v části Faktury bez objednávky.
+        Ve frontě jsou faktury navázané na objednávku s {TERMS_ABBR}. Ostatní faktury se upomínají ručně v části Faktury bez objednávky.
       </p>
 
       {loading ? (
@@ -326,7 +327,7 @@ export default function RemindersQueuePage() {
                 <th className="px-4 py-3">Dnů po spl.</th>
                 <th className="px-4 py-3 text-right">Dlužná částka</th>
                 <th className="px-4 py-3">Termín</th>
-                <th className="px-4 py-3">Podmínky</th>
+                <th className="px-4 py-3">{TERMS_ABBR}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -442,7 +443,7 @@ export default function RemindersQueuePage() {
               </p>
               {preview.plan?.eligibleForFees && preview.milestone >= 8 && (
                 <p className="text-xs text-gray-500 pt-1">
-                  Při odeslání se vystaví vyúčtování smluvních pokut a náhrady podle podmínek objednávky; e-mail je bude obsahovat včetně přehledu dlužných částek, QR kódů a PDF příloh.
+                  Při odeslání se vystaví vyúčtování smluvních pokut a náhrady podle {TERMS_FORMS.genitive} potvrzených v objednávce; e-mail je bude obsahovat včetně přehledu dlužných částek, QR kódů a PDF příloh.
                 </p>
               )}
               <p className="text-xs text-gray-400 pt-1">Text se při odeslání přepočítá k aktuálnímu dni.</p>

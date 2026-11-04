@@ -6,6 +6,7 @@ import { formatDate } from '../utils'
 import { daysBetween } from './schedule'
 import type { EffectiveTerms } from '../terms/effective'
 import type { ReminderPlan } from './plan'
+import { TERMS_FORMS } from '@/lib/terms/names'
 
 export interface EmailInvoice {
   number: string
@@ -79,12 +80,12 @@ function paragraphsFor(args: {
     out.push(`možná se vloudila chybička: naše faktura č. ${number} je ${days} dní po splatnosti a zatím jsme neobdrželi platbu.`)
     out.push('Platební údaje najdete níže. Pokud jste již zaplatili, tuto zprávu prosím ignorujte; platby se někdy zpozdí.')
     if (eligible) {
-      out.push(`Pokud nebude faktura uhrazena do ${d8 - d1} dnů od tohoto upozornění, bude podle podmínek spolupráce naúčtována smluvní pokuta ${fee1}.`)
+      out.push(`Pokud nebude faktura uhrazena do ${d8 - d1} dnů od tohoto upozornění, bude podle ${TERMS_FORMS.genitive} naúčtována smluvní pokuta ${fee1}.`)
     }
   } else if (milestone === 8) {
     out.push(`faktura č. ${number} je již ${days} dní po splatnosti a dosud jsme neobdrželi platbu. Žádáme Vás o její neprodlenou úhradu.`)
     if (eligible) {
-      out.push(`Podle čl. 6.2 podmínek spolupráce potvrzených${order} Vám oznamujeme smluvní pokutu ${fee1}. Nebude-li faktura uhrazena v dalších ${d15 - d8} dnech, pokuta se navýší o ${fmtKc(e.fee2)}.`)
+      out.push(`Podle ${TERMS_FORMS.genitive} (čl. 6.2) potvrzených${order} Vám oznamujeme smluvní pokutu ${fee1}. Nebude-li faktura uhrazena v dalších ${d15 - d8} dnech, pokuta se navýší o ${fmtKc(e.fee2)}.`)
     }
     out.push('Pokud platba již proběhla, zašlete nám prosím potvrzení o platbě, abychom mohli fakturu uzavřít.')
   } else if (milestone === 15) {

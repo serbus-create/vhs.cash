@@ -42,14 +42,14 @@ check('dueMilestones 45 dní', same(at(45), [1, 8, 15, 22, 30]))
 check('dueMilestones před splatností', same(dueMilestones(due, addDays(due, -3)), []))
 
 // plán a způsobilost k poplatkům
-const effective = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.1' }) })
+const effective = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.2' }) })
 const invoice: PlanInvoice = {
   workspace_id: 'w1', client_id: 'c1', order_id: 'o1', status: 'sent', currency: 'CZK',
   amount_czk: 10000, total_with_vat: 10000, paid_amount: null,
 }
 const order: PlanOrder = {
   workspace_id: 'w1', client_id: 'c1', status: 'confirmed',
-  terms_values: { terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.1' }) },
+  terms_values: { terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.2' }) },
 }
 const plan = (over: { inv?: Partial<PlanInvoice>; ord?: Partial<PlanOrder> | null; eff?: typeof effective; fees?: boolean; email?: string | null } = {}) =>
   buildReminderPlan({
@@ -72,7 +72,7 @@ check('Jiný workspace', !plan({ ord: { workspace_id: 'w2' } }).eligibleForFees)
 check('Jiný klient', !plan({ ord: { client_id: 'c2' } }).eligibleForFees && plan({ ord: { client_id: 'c2' } }).feeReason === 'Objednávka patří jinému klientovi')
 check('Faktura bez klienta', !plan({ inv: { client_id: null } }).eligibleForFees)
 check('Staré podmínky (1.0)', !plan({ eff: readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.0' }) }) }).eligibleForFees)
-check('Bez terms_effective', !plan({ ord: { terms_values: { terms_version: '1.1' } }, eff: readEffectiveTerms({ terms_version: '1.1' }) }).eligibleForFees)
+check('Bez terms_effective', !plan({ ord: { terms_values: { terms_version: '1.2' } }, eff: readEffectiveTerms({ terms_version: '1.2' }) }).eligibleForFees)
 check('Jiná měna než CZK', !plan({ inv: { currency: 'EUR' } }).eligibleForFees)
 check('Verze 1.2 a 2.0 stačí, 1.0 ne', versionAtLeast('1.2', '1.1') && versionAtLeast('2.0', '1.1') && versionAtLeast('1.1', '1.1') && !versionAtLeast('1.0', '1.1') && !versionAtLeast(null, '1.1'))
 check('amountDue: částečná platba', amountDueOf({ ...invoice, paid_amount: 4000 }) === 6000)
@@ -88,7 +88,7 @@ check('daysBetween: přechod na zimní čas (25. a 26. 10. 2026)', daysBetween('
 check('daysBetween: přechod na letní čas (28. a 29. 3. 2026)', daysBetween('2026-03-28', '2026-03-29') === 1 && daysBetween('2026-03-29', '2026-03-30') === 1 && daysBetween('2026-03-28', '2026-03-30') === 2)
 
 // vyúčtování poplatků
-const feeEff = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.1' }) })
+const feeEff = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.2' }) })
 const fee1 = feeEff.fee1
 const fee2 = feeEff.fee2
 const doc = (o: Partial<ExistingFeeDoc> & Pick<ExistingFeeDoc, 'id' | 'fee_kind' | 'amount'>): ExistingFeeDoc => ({ status: 'issued', waived: false, superseded: false, ...o })
@@ -125,11 +125,11 @@ const settled = [
 ]
 check('Opakované volání bez změn: samé reuse', planFees(30, settled).every((a) => a.action === 'reuse') && planFees(22, settled).every((a) => a.action === 'reuse'))
 check('Po navýšení: opakované volání = reuse', planFees(15, [doc({ id: 'a', fee_kind: 'pokuta', amount: fee1, status: 'paid' }), doc({ id: 'n', fee_kind: 'pokuta_navyseni', amount: fee2 })]).every((a) => a.action === 'reuse'))
-const eff300 = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.1', poplatek_1: '300', poplatek_2: '200', zakonna_nahrada: '1 000', pokuta_prodleni: '0,2' }) })
+const eff300 = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.2', poplatek_1: '300', poplatek_2: '200', zakonna_nahrada: '1 000', pokuta_prodleni: '0,2' }) })
 check('Přepsané hodnoty: poplatek_1 = 300 na 8. den', kinds(planFees(8, [], eff300)) === 'pokuta:create:300')
 check('Přepsané hodnoty: 22. den = 500 + paušál 1000', kinds(planFees(22, [], eff300)) === 'pokuta:create:500,pausal:create:1000')
 check('Přepsané hodnoty: denní 0,2 % × 9 dnů z 10 000 = 180', planFees(30, [], eff300).find((a) => a.kind === 'denni')?.amount === 180)
-const effDays = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.1', upominka_4: '20', predani_dny: '25' }) })
+const effDays = readEffectiveTerms({ terms_effective: JSON.stringify({ ...TERMS_DEFAULTS, terms_version: '1.2', upominka_4: '20', predani_dny: '25' }) })
 check('Počet dnů denní pokuty se bere z efektivních hodnot (20.–25. den = 6)', planFees(30, [], effDays).find((a) => a.kind === 'denni')?.daysCovered === 6)
 check('Variabilní symbol vyúčtování', feeVariableSymbol('VY-2026-0001') === '920260001' && feeVariableSymbol('VY-2026-0123') === '920260123' && feeVariableSymbol('VY-2026-0001').length === 9)
 check('VS vyúčtování se liší od VS faktury (FA-2026-2001 → 20262001)', feeVariableSymbol('VY-2026-0001') !== '20262001')

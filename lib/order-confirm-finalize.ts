@@ -9,6 +9,7 @@ import { getOrCreateMonthFolder, uploadFile } from '@/lib/google-drive'
 import { orderPaymentLines, orderDepositAmountText } from '@/lib/order-summary'
 import { ORDER_SIGNATURE_HTML, ORDER_SIGNATURE_TEXT, escapeHtml as esc } from '@/lib/order-email'
 import { FROM_NAME, FROM_ADDRESS, REPLY_TO, NOTIFY_TO } from '@/lib/order-mail-config'
+import { TERMS_FORMS } from '@/lib/terms/names'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = SupabaseClient<any, any, any>
@@ -138,7 +139,7 @@ export async function finalizeConfirmedOrder(admin: Admin, documentId: string): 
           ['IP adresa', doc.confirmed_ip ?? '—'],
           ['Prohlížeč', doc.confirmed_user_agent ?? '—'],
           ['Znění souhlasu', tv.consent_text ?? '—'],
-          ['Otisk podmínek', doc.terms_hash ?? '—'],
+          [`Otisk ${TERMS_FORMS.genitive}`, doc.terms_hash ?? '—'],
           ['Soubor v Disku', driveFileId ? `https://drive.google.com/file/d/${driveFileId}/view` : 'zatím neuloženo'],
           ['Objednávka v appce', `${SITE_URL()}/documents/${doc.id}`],
         ]

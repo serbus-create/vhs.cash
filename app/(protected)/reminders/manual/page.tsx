@@ -295,7 +295,7 @@ export default function RemindersPage() {
     }
     if (
       queuedIds.has(modal.doc.id) &&
-      !window.confirm('Tato faktura je v nové frontě upomínek (podmínky spolupráce). Opravdu poslat ručně po staru, bez smluvních pokut?')
+      !window.confirm('Tato faktura je v nové frontě upomínek (VOP). Opravdu poslat ručně po staru, bez smluvních pokut?')
     ) {
       return
     }

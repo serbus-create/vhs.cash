@@ -10,6 +10,7 @@ import { formatCurrency, formatDate, monthLabel, quoteValidUntil, STATUS_LABELS,
 import { useUserRole } from '@/lib/useUserRole'
 import MonthNav from '@/components/month-nav'
 import DeleteConfirmModal from '@/components/delete-confirm-modal'
+import { TERMS_ABBR } from '@/lib/terms/names'
 
 type EntityFilter = 'all' | string
 
@@ -373,7 +374,7 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <span className="font-semibold text-[#F04E12] text-sm">{doc.number}{doc.type === 'faktura' && doc.order_id && (
-                          <span title="Navázáno na potvrzenou objednávku" className="ml-1.5 inline-flex px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 text-[10px] font-medium align-middle">Podmínky</span>
+                          <span title="Navázáno na potvrzenou objednávku" className="ml-1.5 inline-flex px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 text-[10px] font-medium align-middle">{TERMS_ABBR}</span>
                         )}</span>
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[ds] ?? 'bg-gray-100 text-gray-600'}`}>
                         {STATUS_LABELS[ds] ?? doc.status}
@@ -455,7 +456,7 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
                   className="hover:bg-orange-50/40 transition-colors cursor-pointer"
                 >
                   <td className="px-6 py-3.5 font-medium text-[#F04E12]">{doc.number}{doc.type === 'faktura' && doc.order_id && (
-                          <span title="Navázáno na potvrzenou objednávku" className="ml-2 inline-flex px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 text-[10px] font-medium align-middle">Podmínky</span>
+                          <span title="Navázáno na potvrzenou objednávku" className="ml-2 inline-flex px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 text-[10px] font-medium align-middle">{TERMS_ABBR}</span>
                         )}</td>
                   <td className="px-6 py-3.5 text-gray-700">{(doc.clients as any)?.name ?? '—'}</td>
                   {isQuote ? (
@@ -562,7 +563,7 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
       {deleteTarget && (
         <DeleteConfirmModal
           title={`Smazat objednávku ${deleteTarget.number}?`}
-          description="Smazáním přijdete o doklad o potvrzení klienta (jméno, funkce, čas a znění podmínek). Doporučujeme si předtím stáhnout PDF."
+          description="Smazáním přijdete o doklad o potvrzení klienta (jméno, funkce, čas a znění všeobecných obchodních podmínek). Doporučujeme si předtím stáhnout PDF."
           pdfHref={`/api/pdf?id=${encodeURIComponent(deleteTarget.id)}`}
           onCancel={() => setDeleteTarget(null)}
           onConfirm={async () => {

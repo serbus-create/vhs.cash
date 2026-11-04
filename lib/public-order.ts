@@ -2,6 +2,7 @@
 // Dokument se vždy hledá podle otisku tokenu. Admin klienta si vytváří volající (stránka a routes).
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { hashToken } from '@/lib/order-link'
+import { TERMS_FORMS } from '@/lib/terms/names'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = SupabaseClient<any, any, any>
@@ -44,6 +45,6 @@ export async function markExpired(admin: Admin, token: string): Promise<void> {
 }
 
 export const consentText = (orderNumber: string): string =>
-  `Souhlasím s podmínkami spolupráce a s objednávkou č. ${orderNumber}, prohlašuji, že jsem oprávněn za klienta jednat.`
+  `Souhlasím se ${TERMS_FORMS.instrumental} a s objednávkou č. ${orderNumber}, prohlašuji, že jsem oprávněn za klienta jednat.`
 
 export const NO_STORE = { 'Cache-Control': 'no-store' } as const

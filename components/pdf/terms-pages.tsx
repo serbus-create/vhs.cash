@@ -2,6 +2,7 @@ import React from 'react'
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import type { RenderResult } from '@/lib/terms/render'
 import { MISSING_PLACEHOLDER } from '@/lib/terms/render'
+import { TERMS_NAME } from '@/lib/terms/names'
 
 const ORANGE = '#F04E12'
 const DARK = '#111111'
@@ -101,7 +102,7 @@ export function TermsPagesBody({
   confirmation?: TermsConfirmation | null
   showConfirmation?: boolean
 }) {
-  const footerLabel = 'Podmínky spolupráce'
+  const footerLabel = TERMS_NAME
   return (
       <Page size="A4" style={styles.page}>
         <Text style={styles.title}>{result.title}</Text>

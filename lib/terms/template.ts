@@ -2,6 +2,8 @@
 // Znění odpovídá dokumentu "Podmínky spolupráce" (záložka "Šablona s proměnnými").
 // NEUPRAVOVAT ručně bez změny verze a bez kontroly právníkem.
 
+import { TERMS_NAME } from './names'
+
 export interface TermsClause {
   id: string
   text: string
@@ -13,9 +15,9 @@ export interface TermsArticle {
   clauses: TermsClause[]
 }
 
-export const TERMS_TEMPLATE_VERSION = '1.1'
+export const TERMS_TEMPLATE_VERSION = '1.2'
 
-export const TERMS_TITLE = 'Podmínky spolupráce'
+export const TERMS_TITLE = TERMS_NAME
 
 export const TERMS_ARTICLES: TermsArticle[] = [
   {
@@ -24,7 +26,7 @@ export const TERMS_ARTICLES: TermsArticle[] = [
     clauses: [
       {
         id: '1.1',
-        text: 'Tyto podmínky upravují spolupráci mezi dodavatelem a klientem. Dodavatel: {{dodavatel_identifikace}}. Klient: {{klient_identifikace}}. Platí pro všechny objednávky klienta, které na ně odkazují nebo ke kterým jsou přiloženy.',
+        text: 'Tyto všeobecné obchodní podmínky (dále jen „podmínky“) upravují spolupráci mezi dodavatelem a klientem. Dodavatel: {{dodavatel_identifikace}}. Klient: {{klient_identifikace}}. Platí pro všechny objednávky klienta, které na ně odkazují nebo ke kterým jsou přiloženy.',
       },
       {
         id: '1.2',

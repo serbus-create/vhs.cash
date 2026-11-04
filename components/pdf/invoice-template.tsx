@@ -8,6 +8,7 @@ import {
   Image,
 } from '@react-pdf/renderer'
 import type { DocumentWithItems, Client, CompanyProfile } from '@/lib/types'
+import { TERMS_FORMS } from '@/lib/terms/names'
 import { getLang, getLocale, TRANSLATIONS } from './invoice-translations'
 
 const ORANGE = '#F04E12'
@@ -305,7 +306,7 @@ interface Props {
   termsOrder?: { number: string; date: string } | null
   /** jen cenová nabídka: platnost (už naformátované datum) a levá část patičky s číslováním stran */
   quote?: { validUntil: string; footerLabel: string } | null
-  /** další stránky za stranou dokladu (u nabídky podmínky spolupráce) */
+  /** další stránky za stranou dokladu (u nabídky všeobecné obchodní podmínky) */
   extraPages?: React.ReactNode
 }
 
@@ -653,7 +654,7 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
         {isQuote && (
           <View style={styles.textBlock}>
             <Text style={styles.penaltyText}>
-              Potvrzením objednávky na základě této nabídky klient souhlasí s Podmínkami spolupráce uvedenými na následující straně.
+              Potvrzením objednávky na základě této nabídky klient souhlasí se {TERMS_FORMS.instrumental} uvedenými na následující straně.
             </Text>
           </View>
         )}

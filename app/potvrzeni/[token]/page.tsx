@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { findOrderByToken, isLinkExpired, markExpired, consentText } from '@/lib/public-order'
+import { TERMS_NAME, TERMS_FORMS } from '@/lib/terms/names'
 import { loadOrderPdfInput } from '@/lib/pdf/generate-order'
 import { orderPaymentLines, orderDepositAmountText, orderPricing } from '@/lib/order-summary'
 import { parseSnapshot } from '@/lib/terms/snapshot'
@@ -98,7 +99,7 @@ export default async function PotvrzeniPage({ params }: { params: { token: strin
   return (
     <Shell>
       <h1 className="text-2xl font-bold text-[#111111] mb-1">Potvrzení objednávky</h1>
-      <p className="text-sm text-gray-500 mb-5">Zkontrolujte prosím objednávku a podmínky a potvrďte je.</p>
+      <p className="text-sm text-gray-500 mb-5">Zkontrolujte prosím objednávku a {TERMS_FORMS.accusative} a potvrďte je.</p>
 
       <section className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 mb-4">
         <h2 className="text-lg font-bold text-[#111111] mb-2">Shrnutí objednávky</h2>
@@ -134,7 +135,7 @@ export default async function PotvrzeniPage({ params }: { params: { token: strin
       </section>
 
       <section className="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 mb-4">
-        <h2 className="text-lg font-bold text-[#111111] mb-3">{snapshot ? snapshot.title : 'Podmínky spolupráce'}</h2>
+        <h2 className="text-lg font-bold text-[#111111] mb-3">{snapshot ? snapshot.title : TERMS_NAME}</h2>
         {snapshot ? (
           <div className="space-y-5">
             {snapshot.articles.map((a) => (
@@ -153,7 +154,7 @@ export default async function PotvrzeniPage({ params }: { params: { token: strin
           </div>
         ) : (
           <div role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm p-3">
-            Podmínky se nepodařilo načíst, kontaktujte dodavatele
+            {TERMS_NAME} se nepodařilo načíst, kontaktujte dodavatele
           </div>
         )}
       </section>

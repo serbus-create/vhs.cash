@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { CompanyProfile } from '@/lib/types'
 import { useUserRole } from '@/lib/useUserRole'
+import { TERMS_ABBR } from '@/lib/terms/names'
 
 const EMPTY_FORM = {
   name: '',
@@ -414,7 +415,7 @@ export default function SettingsPage() {
                 {isAdmin && form.profile_type === 'sro' && (
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                      Zástupce (pro podmínky spolupráce)
+                      Zástupce (pro {TERMS_ABBR})
                     </label>
                     <textarea
                       value={form.represented_by}

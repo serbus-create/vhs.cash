@@ -1,6 +1,7 @@
 'use client'
 
 import { contactMissing, isPriced, type CenaRezim, type OrderTermsState } from '@/lib/order-terms'
+import { TERMS_ABBR } from '@/lib/terms/names'
 
 const RADIOS: { value: CenaRezim; label: string }[] = [
   { value: 'pevna', label: 'Pevná cena' },
@@ -43,7 +44,7 @@ export default function OrderTermsSection({
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-      <h2 className="text-sm font-semibold text-[#111111] mb-4 uppercase tracking-wide">Kontakt a cena podle podmínek</h2>
+      <h2 className="text-sm font-semibold text-[#111111] mb-4 uppercase tracking-wide">Kontakt a cena podle {TERMS_ABBR}</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-medium text-gray-600 mb-1.5">Kontaktní osoba klienta</label>
