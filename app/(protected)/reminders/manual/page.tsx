@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatCurrency, formatDate, COUNTED_DOCUMENT_TYPE, RECEIVABLE_STATUSES } from '@/lib/utils'
 import { useUserRole } from '@/lib/useUserRole'
 import { daysBetween, todayPrague } from '@/lib/reminders/schedule'
 import {
@@ -155,8 +155,8 @@ export default function RemindersPage() {
         .from('documents')
         .select('id, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, paid_amount, company_profile_id, order_id, clients(name, email, country)')
         .eq('workspace_id', workspaceId)
-        .eq('type', 'faktura')
-        .not('status', 'in', '("paid","cancelled","draft")')
+        .eq('type', COUNTED_DOCUMENT_TYPE)
+        .in('status', [...RECEIVABLE_STATUSES])
         .lt('due_date', today)
         .order('due_date', { ascending: true })
 

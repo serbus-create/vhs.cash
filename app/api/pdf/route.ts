@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { generateInvoicePdf } from '@/lib/pdf/generate';
+import { generateQuotePdf } from '@/lib/pdf/generate-quote';
 import { generateSettlementPdf } from '@/lib/pdf/generate-settlement';
 import { generateOrderPdf, loadOrderPdfInput } from '@/lib/pdf/generate-order';
 
@@ -54,6 +55,8 @@ export async function GET(request: Request) {
       const { pdf, missing } = await generateOrderPdf(await loadOrderPdfInput(supabase, id));
       buffer = pdf;
       if (missing.length > 0) extraHeaders['X-Terms-Missing'] = missing.join(',');
+    } else if (doc?.type === 'nabidka') {
+      buffer = await generateQuotePdf(supabase, id);
     } else if (doc?.type === 'vyuctovani') {
       buffer = await generateSettlementPdf(supabase, id);
     } else {

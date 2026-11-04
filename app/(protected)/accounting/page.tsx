@@ -9,6 +9,9 @@ import {
   STATUS_COLORS,
   STATUS_LABELS,
   getDisplayStatus,
+  COUNTED_DOCUMENT_TYPE,
+  UNCOUNTED_INVOICE_STATUS_FILTER,
+  isCountedInvoice,
 } from '@/lib/utils'
 import MonthNav from '@/components/month-nav'
 import { useUserRole } from '@/lib/useUserRole'
@@ -115,8 +118,8 @@ export default function AccountingPage() {
           'id, number, status, issue_date, due_date, currency, total_with_vat, amount_czk, paid_amount, company_profile_id, clients(name), company_profiles(name, profile_type)',
         )
         .eq('workspace_id', workspaceId)
-        .eq('type', 'faktura')
-        .neq('status', 'draft')
+        .eq('type', COUNTED_DOCUMENT_TYPE)
+        .not('status', 'in', UNCOUNTED_INVOICE_STATUS_FILTER)
         .order('issue_date', { ascending: false }),
       supabase
         .from('company_profiles')
@@ -124,7 +127,7 @@ export default function AccountingPage() {
         .eq('workspace_id', workspaceId)
         .order('name'),
     ]).then(([docsRes, profilesRes]) => {
-      setDocs((docsRes.data ?? []) as unknown as AccountingDoc[])
+      setDocs(((docsRes.data ?? []) as unknown as AccountingDoc[]).filter(isCountedInvoice))
       setCompanyProfiles(profilesRes.data ?? [])
       setLoading(false)
     })

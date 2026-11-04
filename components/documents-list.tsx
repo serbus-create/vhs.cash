@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import type { Document, DocumentStatus, DocumentType } from '@/lib/types'
 import { orderPriceLabel } from '@/lib/order-terms'
-import { formatCurrency, formatDate, monthLabel, STATUS_LABELS, STATUS_COLORS, getDisplayStatus } from '@/lib/utils'
+import { formatCurrency, formatDate, monthLabel, quoteValidUntil, STATUS_LABELS, STATUS_COLORS, getDisplayStatus } from '@/lib/utils'
 import { useUserRole } from '@/lib/useUserRole'
 import MonthNav from '@/components/month-nav'
 import DeleteConfirmModal from '@/components/delete-confirm-modal'
@@ -15,10 +15,12 @@ type EntityFilter = 'all' | string
 
 // Statusy nabízené ve filtru a v ruční změně stavu podle typu dokumentu.
 // U objednávky nedávají smysl paid/overdue a confirmed/expired nastavuje jen systém.
-const STATUS_OPTIONS_BY_TYPE: Record<'faktura' | 'objednavka', DocumentStatus[]> = {
+const STATUS_OPTIONS_BY_TYPE: Record<'faktura' | 'objednavka' | 'nabidka', DocumentStatus[]> = {
   faktura: ['draft', 'issued', 'sent', 'paid', 'overdue', 'cancelled'],
   // Odeslání a potvrzení řeší Podpisovna (odkaz, snapshot), ručně se 'sent' nenabízí
   objednavka: ['draft', 'issued', 'cancelled'],
+  // Nabídka nemá platbu ani potvrzení; paid/overdue/confirmed/expired se nenabízí
+  nabidka: ['draft', 'issued', 'sent', 'cancelled'],
 }
 
 // Odeslaná, potvrzená a vypršelá objednávka je zamčená; stav se mění jen přes Podpisovnu
@@ -28,6 +30,7 @@ const isLockedOrder = (doc: { type: string; status: string }) =>
 const COPY = {
   faktura: { title: 'Faktury', count: ['faktura', 'faktury', 'faktur'], empty: 'Žádné faktury', first: 'Vytvořte první fakturu.', newLabel: 'Nová faktura' },
   objednavka: { title: 'Objednávky', count: ['objednávka', 'objednávky', 'objednávek'], empty: 'Žádné objednávky', first: 'Vytvořte první objednávku.', newLabel: 'Nová objednávka' },
+  nabidka: { title: 'Cenové nabídky', count: ['nabídka', 'nabídky', 'nabídek'], empty: 'Žádné cenové nabídky', first: 'Vytvořte první nabídku.', newLabel: 'Nová nabídka' },
 } as const
 
 function pluralCs(n: number, forms: readonly [string, string, string]) {
@@ -36,8 +39,9 @@ function pluralCs(n: number, forms: readonly [string, string, string]) {
   return forms[2]
 }
 
-export default function DocumentsList({ type }: { type: Extract<DocumentType, 'faktura' | 'objednavka'> }) {
+export default function DocumentsList({ type }: { type: Extract<DocumentType, 'faktura' | 'objednavka' | 'nabidka'> }) {
   const copy = COPY[type]
+  const isQuote = type === 'nabidka'
   const statusOptions = STATUS_OPTIONS_BY_TYPE[type]
   const now = new Date()
   const [documents, setDocuments] = useState<Document[]>([])
@@ -183,6 +187,75 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
     }
   }
 
+  const renderStatusCell = (doc: Document) => (
+      <td className="px-6 py-3.5" onClick={(e) => e.stopPropagation()}>
+        {isAdmin ? (
+          <>
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                if (openStatusId === doc.id) {
+                  setOpenStatusId(null)
+                  setDropdownPos(null)
+                } else {
+                  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+                  setDropdownPos({ top: rect.bottom + 4, left: rect.left })
+                  setOpenStatusId(doc.id)
+                }
+              }}
+              disabled={isLockedOrder(doc)}
+              title={isLockedOrder(doc) ? 'Stav se mění v Podpisovně' : undefined}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer disabled:cursor-default ${STATUS_COLORS[getDisplayStatus(doc.status, doc.due_date)] ?? 'bg-gray-100 text-gray-600'}`}
+            >
+              {STATUS_LABELS[getDisplayStatus(doc.status, doc.due_date)] ?? doc.status}
+              <svg className="w-2.5 h-2.5 opacity-60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            {openStatusId === doc.id && dropdownPos && (
+              <div
+                style={{ position: 'fixed', top: dropdownPos.top, left: dropdownPos.left }}
+                className="z-50 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[170px]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {statusOptions.map((value) => (
+                  <button
+                    key={value}
+                    onClick={() => updateStatus(doc.id, value)}
+                    className={`w-full text-left px-3 py-1.5 hover:bg-gray-50 flex items-center gap-2 ${doc.status === value ? 'bg-gray-50' : ''}`}
+                  >
+                    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[value]}`}>
+                      {STATUS_LABELS[value]}
+                    </span>
+                    {doc.status === value && (
+                      <svg className="w-3 h-3 text-gray-400 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[getDisplayStatus(doc.status, doc.due_date)] ?? 'bg-gray-100 text-gray-600'}`}>
+            {STATUS_LABELS[getDisplayStatus(doc.status, doc.due_date)] ?? doc.status}
+          </span>
+        )}
+      </td>
+  )
+
+  const renderAmountCell = (doc: Document) => (
+      <td className="px-6 py-3.5 text-right font-medium">
+        {orderPriceLabel(doc) ?? formatCurrency(doc.total_with_vat ?? 0, doc.currency)}
+        {doc.paid_amount != null && doc.paid_amount < (doc.amount_czk ?? doc.total_with_vat ?? 0) && (
+          <div className="text-xs text-gray-400 font-normal mt-0.5">
+            uhrazeno {formatCurrency(doc.paid_amount)}
+          </div>
+        )}
+      </td>
+  )
+
   return (
     <div className="p-4 md:p-8 max-w-7xl">
       {/* Header */}
@@ -310,7 +383,7 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
                     <div className="flex items-center justify-between mt-2">
                       <span className="text-sm font-bold text-[#111111]">{orderPriceLabel(doc) ?? formatCurrency(total, doc.currency)}</span>
                       <span className="text-xs text-gray-400">
-                        {doc.due_date ? `Spl. ${formatDate(doc.due_date)}` : formatDate(doc.issue_date)}
+                        {isQuote ? `Platnost do ${formatDate(quoteValidUntil(doc.issue_date))}` : doc.due_date ? `Spl. ${formatDate(doc.due_date)}` : formatDate(doc.issue_date)}
                       </span>
                     </div>
                     {isAdmin && (
@@ -357,11 +430,20 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
               <tr className="bg-gray-50 border-b border-gray-100">
                 <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Číslo</th>
                 <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Klient</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Vydal</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Datum</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Splatnost</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Částka</th>
+                                {isQuote ? <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Předmět</th> : <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Vydal</th>}
+                                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{isQuote ? 'Vystaveno' : 'Datum'}</th>
+                                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{isQuote ? 'Platnost do' : 'Splatnost'}</th>
+                {isQuote ? (
+                  <>
+                    <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Částka</th>
+                    <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Stav</th>
+                  </>
+                ) : (
+                  <>
+                    <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Částka</th>
+                  </>
+                )}
                 {isAdmin && <th className="px-6 py-3" />}
               </tr>
             </thead>
@@ -376,6 +458,9 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
                           <span title="Navázáno na potvrzenou objednávku" className="ml-2 inline-flex px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 text-[10px] font-medium align-middle">Podmínky</span>
                         )}</td>
                   <td className="px-6 py-3.5 text-gray-700">{(doc.clients as any)?.name ?? '—'}</td>
+                  {isQuote ? (
+                    <td className="px-6 py-3.5 text-gray-700 max-w-[220px] truncate" title={doc.subject ?? undefined}>{doc.subject || '—'}</td>
+                  ) : (
                   <td className="px-6 py-3.5">
                     {(doc as any).company_profiles ? (
                       <div className="flex items-center gap-1.5">
@@ -390,71 +475,22 @@ export default function DocumentsList({ type }: { type: Extract<DocumentType, 'f
                       <span className="text-gray-400">—</span>
                     )}
                   </td>
+                  )}
                   <td className="px-6 py-3.5 text-gray-500">{formatDate(doc.issue_date)}</td>
-                  <td className="px-6 py-3.5 text-gray-500">{doc.due_date ? formatDate(doc.due_date) : '—'}</td>
-                  <td className="px-6 py-3.5" onClick={(e) => e.stopPropagation()}>
-                    {isAdmin ? (
-                      <>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (openStatusId === doc.id) {
-                              setOpenStatusId(null)
-                              setDropdownPos(null)
-                            } else {
-                              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-                              setDropdownPos({ top: rect.bottom + 4, left: rect.left })
-                              setOpenStatusId(doc.id)
-                            }
-                          }}
-                          disabled={isLockedOrder(doc)}
-                          title={isLockedOrder(doc) ? 'Stav se mění v Podpisovně' : undefined}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer disabled:cursor-default ${STATUS_COLORS[getDisplayStatus(doc.status, doc.due_date)] ?? 'bg-gray-100 text-gray-600'}`}
-                        >
-                          {STATUS_LABELS[getDisplayStatus(doc.status, doc.due_date)] ?? doc.status}
-                          <svg className="w-2.5 h-2.5 opacity-60 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </button>
-                        {openStatusId === doc.id && dropdownPos && (
-                          <div
-                            style={{ position: 'fixed', top: dropdownPos.top, left: dropdownPos.left }}
-                            className="z-50 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[170px]"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {statusOptions.map((value) => (
-                              <button
-                                key={value}
-                                onClick={() => updateStatus(doc.id, value)}
-                                className={`w-full text-left px-3 py-1.5 hover:bg-gray-50 flex items-center gap-2 ${doc.status === value ? 'bg-gray-50' : ''}`}
-                              >
-                                <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[value]}`}>
-                                  {STATUS_LABELS[value]}
-                                </span>
-                                {doc.status === value && (
-                                  <svg className="w-3 h-3 text-gray-400 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                                  </svg>
-                                )}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[getDisplayStatus(doc.status, doc.due_date)] ?? 'bg-gray-100 text-gray-600'}`}>
-                        {STATUS_LABELS[getDisplayStatus(doc.status, doc.due_date)] ?? doc.status}
-                      </span>
-                    )}
+                  <td className="px-6 py-3.5 text-gray-500">
+                    {isQuote ? formatDate(quoteValidUntil(doc.issue_date)) : doc.due_date ? formatDate(doc.due_date) : '—'}
                   </td>
-                  <td className="px-6 py-3.5 text-right font-medium">
-                    {orderPriceLabel(doc) ?? formatCurrency(doc.total_with_vat ?? 0, doc.currency)}
-                    {doc.paid_amount != null && doc.paid_amount < (doc.amount_czk ?? doc.total_with_vat ?? 0) && (
-                      <div className="text-xs text-gray-400 font-normal mt-0.5">
-                        uhrazeno {formatCurrency(doc.paid_amount)}
-                      </div>
-                    )}
-                  </td>
+                  {isQuote ? (
+                    <>
+                      {renderAmountCell(doc)}
+                      {renderStatusCell(doc)}
+                    </>
+                  ) : (
+                    <>
+                      {renderStatusCell(doc)}
+                      {renderAmountCell(doc)}
+                    </>
+                  )}
                   {isAdmin && (
                     <td className="px-6 py-3.5" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1.5">

@@ -247,7 +247,7 @@ function NewDocumentForm() {
       }
     }
 
-    router.push(docType === 'objednavka' ? '/objednavky' : '/faktury')
+    router.push(docType === 'objednavka' ? '/objednavky' : docType === 'nabidka' ? '/nabidky' : '/faktury')
   }
 
   return (

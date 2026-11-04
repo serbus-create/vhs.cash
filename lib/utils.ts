@@ -102,3 +102,32 @@ export function calcDocumentTotals(
     totalWithVat: totalWithoutVat + vatAmount,
   }
 }
+
+// Cenová nabídka nemá vlastní sloupec platnosti, platí 30 dní od vystavení
+export const QUOTE_VALIDITY_DAYS = 30
+
+/** Konec platnosti nabídky jako YYYY-MM-DD (vystaveno + 30 dní). */
+export function quoteValidUntil(issueDate: string): string {
+  const [y, m, d] = issueDate.slice(0, 10).split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + QUOTE_VALIDITY_DAYS)).toISOString().slice(0, 10)
+}
+
+// ── Pravidlo pro součty a přehledy ──
+// Do příjmů, pohledávek a počtů se počítají jen vystavené faktury: type = 'faktura'
+// a stav jiný než koncept a zrušená. Nabídky, objednávky, podmínky a vyúčtování se nepočítají.
+export const COUNTED_DOCUMENT_TYPE = 'faktura'
+export const UNCOUNTED_INVOICE_STATUSES = ['draft', 'cancelled'] as const
+/** Pohledávky (nezaplacené) a upomínky: jen vystavená, odeslaná a po splatnosti. */
+export const RECEIVABLE_STATUSES = ['issued', 'sent', 'overdue'] as const
+
+/** Hodnota pro Supabase `.not('status', 'in', ...)`. */
+export const UNCOUNTED_INVOICE_STATUS_FILTER = `(${UNCOUNTED_INVOICE_STATUSES.map((s) => `"${s}"`).join(',')})`
+
+/** Je doklad vystavená faktura? Dokumenty bez načteného `type` (dotaz už filtruje typ) se berou podle stavu. */
+export function isCountedInvoice(doc: { type?: string | null; status: string }): boolean {
+  if (doc.type != null && doc.type !== COUNTED_DOCUMENT_TYPE) return false
+  return !(UNCOUNTED_INVOICE_STATUSES as readonly string[]).includes(doc.status)
+}
+
+export const isReceivableStatus = (status: string): boolean =>
+  (RECEIVABLE_STATUSES as readonly string[]).includes(status)

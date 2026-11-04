@@ -303,9 +303,13 @@ interface Props {
   clientCountry?: string | null
   /** potvrzená objednávka s podmínkami; nahrazuje pokutovou doložku */
   termsOrder?: { number: string; date: string } | null
+  /** jen cenová nabídka: platnost (už naformátované datum) a levá část patičky s číslováním stran */
+  quote?: { validUntil: string; footerLabel: string } | null
+  /** další stránky za stranou dokladu (u nabídky podmínky spolupráce) */
+  extraPages?: React.ReactNode
 }
 
-export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl, clientCountry, termsOrder }: Props) {
+export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl, clientCountry, termsOrder, quote, extraPages }: Props) {
   // Language and locale derived from client's country
   const country = clientCountry ?? client?.country ?? null
   const lang = getLang(country)
@@ -313,6 +317,8 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
   const t = TRANSLATIONS[lang]
 
   const title = t[doc.type as 'faktura' | 'nabidka' | 'objednavka'] ?? t.faktura
+  // Cenová nabídka: bez splatnosti, DUZP, variabilního symbolu a platebních údajů
+  const isQuote = doc.type === 'nabidka'
 
   const totalWithoutVat = doc.total_without_vat ?? 0
   const totalWithVat = doc.total_with_vat ?? 0
@@ -394,19 +400,19 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
               <Text style={styles.metaLabel}>{t.datumVystaveni}:</Text>
               <Text style={styles.metaValue}>{fmtDate(doc.issue_date)}</Text>
             </View>
-            {doc.due_date && (
+            {!isQuote && doc.due_date && (
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>{t.datumSplatnosti}:</Text>
                 <Text style={styles.metaValue}>{fmtDate(doc.due_date)}</Text>
               </View>
             )}
-            {doc.tax_date && (
+            {!isQuote && doc.tax_date && (
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>{t.duzp}:</Text>
                 <Text style={styles.metaValue}>{fmtDate(doc.tax_date)}</Text>
               </View>
             )}
-            {doc.variable_symbol && (
+            {!isQuote && doc.variable_symbol && (
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>{t.varSymbol}:</Text>
                 <Text style={styles.metaValue}>{doc.variable_symbol}</Text>
@@ -466,7 +472,7 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
         <View style={styles.tableSection}>
           {doc.subject && (
             <Text style={{ fontSize: 9, color: '#555', marginBottom: 10, paddingHorizontal: 4 }}>
-              {t.predmet}: {doc.subject}
+              {isQuote ? 'Předmět' : t.predmet}: {doc.subject}
             </Text>
           )}
 
@@ -554,14 +560,16 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
             </>
           )}
           <View style={styles.grandTotalRow}>
-            <Text style={styles.grandTotalLabel}>{t.celkemKUhrade}</Text>
+            <Text style={styles.grandTotalLabel}>{isQuote ? 'Celkem' : t.celkemKUhrade}</Text>
             <Text style={styles.grandTotalValue}>{fmt(totalWithVat)}</Text>
           </View>
         </View>
 
         {/* ── Note ── */}
         <View style={styles.textBlock}>
-          <Text style={styles.noteText}>{t.note}</Text>
+          <Text style={styles.noteText}>
+            {isQuote ? `Platnost nabídky do ${quote?.validUntil ?? ''}.` : t.note}
+          </Text>
         </View>
 
         {/* ── Penalty clause (invoices only) ── */}
@@ -642,7 +650,38 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
           </View>
         </View>
 
+        {isQuote && (
+          <View style={styles.textBlock}>
+            <Text style={styles.penaltyText}>
+              Potvrzením objednávky na základě této nabídky klient souhlasí s Podmínkami spolupráce uvedenými na následující straně.
+            </Text>
+          </View>
+        )}
+
+        {isQuote && quote && (
+          <View
+            fixed
+            style={{
+              position: 'absolute',
+              bottom: 22,
+              left: 34,
+              right: 34,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              fontSize: 7,
+              color: '#666666',
+              borderTopWidth: 0.5,
+              borderTopColor: '#CCCCCC',
+              paddingTop: 5,
+            }}
+          >
+            <Text>{quote.footerLabel}</Text>
+            <Text render={({ pageNumber, totalPages }) => `Strana ${pageNumber} z ${totalPages}`} />
+          </View>
+        )}
+
       </Page>
+      {extraPages}
     </Document>
   )
 }

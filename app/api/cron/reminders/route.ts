@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { addDays, dueMilestones, todayPrague } from '@/lib/reminders/schedule'
 import { amountDueOf } from '@/lib/reminders/plan'
+import { COUNTED_DOCUMENT_TYPE, RECEIVABLE_STATUSES } from '@/lib/utils'
 import { composeReminder, type ComposeInvoice } from '@/lib/reminders/build'
 
 export const runtime = 'nodejs'
@@ -109,8 +110,8 @@ async function processWorkspace(admin: Admin, workspaceId: string, today: string
     .from('documents')
     .select(INVOICE_FIELDS)
     .eq('workspace_id', workspaceId)
-    .eq('type', 'faktura')
-    .not('status', 'in', '("paid","cancelled","draft")')
+    .eq('type', COUNTED_DOCUMENT_TYPE)
+    .in('status', [...RECEIVABLE_STATUSES])
     .not('due_date', 'is', null)
     .not('order_id', 'is', null)
     .gte('due_date', startDate)

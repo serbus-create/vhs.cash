@@ -3,6 +3,7 @@ import { Resend } from 'resend'
 import { createClient } from '@/lib/supabase/server'
 import { getWorkspaceContext } from '@/lib/workspace'
 import { daysBetween, todayPrague } from '@/lib/reminders/schedule'
+import { COUNTED_DOCUMENT_TYPE, isReceivableStatus } from '@/lib/utils'
 import { getReminderHtml, getLang, type ReminderLevel } from '@/lib/reminder-email'
 
 const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vhs-cash.vercel.app'
@@ -41,11 +42,15 @@ export async function POST(req: NextRequest) {
     // RLS zajišťuje workspace-scoped přístup — user_id filtr není potřeba
     const { data: doc } = await supabase
       .from('documents')
-      .select('id, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, company_profile_id, client_id, paid_amount, exchange_rate, clients(country)')
+      .select('id, type, status, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, company_profile_id, client_id, paid_amount, exchange_rate, clients(country)')
       .eq('id', documentId)
       .single()
 
     if (!doc) return NextResponse.json({ error: 'Dokument nenalezen' }, { status: 404 })
+    // Upomínat lze jen vystavenou, odeslanou nebo po splatnosti fakturu
+    if (doc.type !== COUNTED_DOCUMENT_TYPE || !isReceivableStatus(doc.status as string)) {
+      return NextResponse.json({ error: 'Upomínku lze odeslat jen k nezaplacené vystavené faktuře' }, { status: 400 })
+    }
 
     const clientCountry = (Array.isArray(doc.clients) ? doc.clients[0] : doc.clients)?.country ?? null
     const lang = getLang(clientCountry)

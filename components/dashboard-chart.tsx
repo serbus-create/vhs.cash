@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { formatCurrency, getDisplayStatus } from '@/lib/utils'
+import { formatCurrency, getDisplayStatus, COUNTED_DOCUMENT_TYPE, UNCOUNTED_INVOICE_STATUS_FILTER, isCountedInvoice } from '@/lib/utils'
 import {
   BarChart,
   Bar,
@@ -66,10 +66,10 @@ export default function DashboardChart() {
     supabase
       .from('documents')
       .select('status, issue_date, due_date, amount_czk, total_with_vat, company_profiles(profile_type)')
-      .eq('type', 'faktura')
-      .neq('status', 'draft')
+      .eq('type', COUNTED_DOCUMENT_TYPE)
+      .not('status', 'in', UNCOUNTED_INVOICE_STATUS_FILTER)
       .then(({ data }) => {
-        setDocs((data ?? []) as unknown as ChartDoc[])
+        setDocs(((data ?? []) as unknown as ChartDoc[]).filter(isCountedInvoice))
         setLoading(false)
       })
   }, [])

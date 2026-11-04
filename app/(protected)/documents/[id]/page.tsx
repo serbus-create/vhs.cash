@@ -49,7 +49,7 @@ export default function EditDocumentPage() {
   const [notFound, setNotFound] = useState(false)
   const [docType, setDocType] = useState<DocumentType>('faktura')
   // nabídka zatím nemá vlastní seznam → vrací se na faktury
-  const backHref = docType === 'objednavka' ? '/objednavky' : '/faktury'
+  const backHref = docType === 'objednavka' ? '/objednavky' : docType === 'nabidka' ? '/nabidky' : '/faktury'
   const [status, setStatus] = useState<DocumentStatus>('draft')
   const [number, setNumber] = useState('')
   const [clientId, setClientId] = useState('')
@@ -89,7 +89,9 @@ export default function EditDocumentPage() {
     ? [{ value: status, label: STATUS_LABELS[status] ?? status }]
     : docType === 'objednavka'
       ? STATUS_OPTIONS.filter((o) => o.value !== 'sent' && o.value !== 'paid')
-      : STATUS_OPTIONS
+      : docType === 'nabidka'
+        ? STATUS_OPTIONS.filter((o) => o.value !== 'paid')
+        : STATUS_OPTIONS
 
   useEffect(() => {
     if (!workspaceId) return
@@ -248,6 +250,8 @@ export default function EditDocumentPage() {
     )
 
     if (itemsErr) { setError(itemsErr.message); setSaving(false); return }
+
+    if (docType === 'nabidka') { router.push('/nabidky'); return }
 
     setSaving(false)
     setSaved(true)

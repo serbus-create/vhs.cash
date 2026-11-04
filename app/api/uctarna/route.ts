@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getWorkspaceContext } from '@/lib/workspace'
 import { getInvoiceEmailHtml, getInvoiceEmailBodyText, getLang } from '@/lib/uctarna-email'
 import { generateInvoicePdf } from '@/lib/pdf/generate'
+import { isCountedInvoice } from '@/lib/utils'
 
 const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://vhs-cash.vercel.app'
 
@@ -40,11 +41,15 @@ export async function POST(req: NextRequest) {
     // RLS zajišťuje workspace-scoped přístup — user_id filtr není potřeba
     const { data: doc } = await supabase
       .from('documents')
-      .select('id, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, company_profile_id, client_id, clients(country)')
+      .select('id, type, status, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, company_profile_id, client_id, clients(country)')
       .eq('id', documentId)
       .single()
 
     if (!doc) return NextResponse.json({ error: 'Dokument nenalezen' }, { status: 404 })
+    // Účtárna odesílá jen vystavené faktury (ne nabídky, objednávky, vyúčtování, koncepty ani zrušené)
+    if (doc.type !== 'faktura' || !isCountedInvoice({ type: doc.type as string, status: doc.status as string })) {
+      return NextResponse.json({ error: 'Odeslat lze jen vystavenou fakturu' }, { status: 400 })
+    }
 
     const clientCountry = (Array.isArray(doc.clients) ? doc.clients[0] : doc.clients)?.country ?? null
     const lang = getLang(clientCountry)

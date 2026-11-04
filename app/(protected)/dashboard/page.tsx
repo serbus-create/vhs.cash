@@ -11,6 +11,10 @@ import {
   TYPE_LABELS,
   STATUS_COLORS,
   getDisplayStatus,
+  COUNTED_DOCUMENT_TYPE,
+  UNCOUNTED_INVOICE_STATUS_FILTER,
+  isCountedInvoice,
+  isReceivableStatus,
 } from '@/lib/utils'
 import {
   BarChart,
@@ -89,11 +93,11 @@ export default function DashboardPage() {
         'id, number, type, status, issue_date, due_date, currency, total_with_vat, amount_czk, paid_amount, clients(name), company_profiles(name, profile_type)',
       )
       .eq('workspace_id', workspaceId)
-      .eq('type', 'faktura')
-      .neq('status', 'draft')
+      .eq('type', COUNTED_DOCUMENT_TYPE)
+      .not('status', 'in', UNCOUNTED_INVOICE_STATUS_FILTER)
       .order('issue_date', { ascending: false })
       .then(({ data }) => {
-        setDocs((data ?? []) as unknown as DashboardDoc[])
+        setDocs(((data ?? []) as unknown as DashboardDoc[]).filter(isCountedInvoice))
         setLoading(false)
       })
   }, [workspaceId])
@@ -126,7 +130,7 @@ export default function DashboardPage() {
   )
   const kpiPending = useMemo(
     () => periodFiltered
-      .filter((d) => d.type === 'faktura' && ['issued', 'sent', 'overdue'].includes(getDisplayStatus(d.status, d.due_date)))
+      .filter((d) => isCountedInvoice(d) && isReceivableStatus(getDisplayStatus(d.status, d.due_date)))
       .reduce((s, d) => s + czk(d), 0),
     [periodFiltered],
   )
