@@ -320,6 +320,9 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
   const title = t[doc.type as 'faktura' | 'nabidka' | 'objednavka'] ?? t.faktura
   // Cenová nabídka: bez splatnosti, DUZP, variabilního symbolu a platebních údajů
   const isQuote = doc.type === 'nabidka'
+  // Forma úhrady: jen faktura; hotově = bez QR kódu, platebních údajů a variabilního symbolu
+  const isInvoice = doc.type === 'faktura'
+  const isCash = isInvoice && doc.payment_method === 'hotove'
 
   const totalWithoutVat = doc.total_without_vat ?? 0
   const totalWithVat = doc.total_with_vat ?? 0
@@ -413,10 +416,16 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
                 <Text style={styles.metaValue}>{fmtDate(doc.tax_date)}</Text>
               </View>
             )}
-            {!isQuote && doc.variable_symbol && (
+            {!isQuote && !isCash && doc.variable_symbol && (
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>{t.varSymbol}:</Text>
                 <Text style={styles.metaValue}>{doc.variable_symbol}</Text>
+              </View>
+            )}
+            {isInvoice && (
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>{t.formaUhrady}:</Text>
+                <Text style={styles.metaValue}>{isCash ? t.uhradaHotove : t.uhradaPrevodem}</Text>
               </View>
             )}
           </View>
@@ -566,6 +575,12 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
           </View>
         </View>
 
+        {isCash && (
+          <View style={styles.textBlock}>
+            <Text style={[styles.noteText, { fontFamily: 'DejaVu-Bold', color: '#333333' }]}>{t.uhradaHotoveVeta}</Text>
+          </View>
+        )}
+
         {/* ── Note ── */}
         <View style={styles.textBlock}>
           <Text style={styles.noteText}>
@@ -584,8 +599,8 @@ export default function InvoiceTemplate({ doc, client, companyProfile, qrCodeUrl
           </View>
         )}
 
-        {/* ── Payment box (invoices only) ── */}
-        {doc.type === 'faktura' && (
+        {/* ── Payment box (invoices only, ne při hotovostní úhradě) ── */}
+        {doc.type === 'faktura' && !isCash && (
           <View style={styles.paymentSection}>
             <View style={styles.paymentBox}>
               <View style={styles.paymentLeft}>

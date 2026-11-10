@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     // RLS zajišťuje workspace-scoped přístup — user_id filtr není potřeba
     const { data: doc } = await supabase
       .from('documents')
-      .select('id, type, status, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, company_profile_id, client_id, clients(country)')
+      .select('id, type, status, number, due_date, amount_czk, total_with_vat, currency, variable_symbol, payment_method, company_profile_id, client_id, clients(country)')
       .eq('id', documentId)
       .single()
 
@@ -67,7 +67,8 @@ export async function POST(req: NextRequest) {
     }
 
     let qrCodeUrl: string | null = null
-    if (companyProfile?.iban) {
+    const isCash = doc.payment_method === 'hotove'
+    if (companyProfile?.iban && !isCash) {
       const qrParams = new URLSearchParams({
         iban: companyProfile.iban,
         amount: String(doc.total_with_vat ?? 0),
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
       iban: companyProfile?.iban ?? null,
       variableSymbol: (doc.variable_symbol as string | null) ?? null,
       qrCodeUrl,
+      paymentMethod: isCash ? ('hotove' as const) : ('prevod' as const),
     }
 
     const htmlContent = getInvoiceEmailHtml(vars, lang)

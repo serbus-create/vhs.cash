@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useUserRole } from '@/lib/useUserRole'
 import type { Client, CompanyProfile } from '@/lib/types'
 import { formatCurrency, TYPE_PREFIX, calcDocumentTotals } from '@/lib/utils'
+import PaymentMethodField from '@/components/payment-method-field'
 import OrderLinkSelect from '@/components/order-link-select'
 import OrderTermsSection from '@/components/order-terms-section'
 import { applyClientContact, initialOrderTerms, isPriced, validateOrderTerms, buildOrderTermsPayload } from '@/lib/order-terms'
@@ -51,6 +52,7 @@ function NewDocumentForm() {
   })
   const [taxDate, setTaxDate] = useState(() => new Date().toISOString().split('T')[0])
   const [variableSymbol, setVariableSymbol] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<'prevod' | 'hotove'>('prevod')
   const [items, setItems] = useState<LineItem[]>([newItem()])
   const [clients, setClients] = useState<Client[]>([])
   const [companyProfiles, setCompanyProfiles] = useState<CompanyProfile[]>([])
@@ -197,6 +199,7 @@ function NewDocumentForm() {
         due_date: docType === 'faktura' ? dueDate : null,
         tax_date: (docType === 'faktura' && isSro) ? taxDate : null,
         variable_symbol: variableSymbol || null,
+        ...(docType === 'faktura' ? { payment_method: paymentMethod } : {}),
         ...(docType === 'faktura' && orderId ? { order_id: orderId } : {}),
         status,
         currency,
@@ -371,6 +374,12 @@ function NewDocumentForm() {
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#F04E12]"
                   />
                 </div>
+
+                <PaymentMethodField
+                  value={paymentMethod}
+                  onChange={setPaymentMethod}
+                  amountCzk={currency === 'CZK' ? totalWithVat : null}
+                />
 
                 {/* DUZP — only for s.r.o. profiles */}
                 {isSro && (

@@ -47,6 +47,12 @@ export interface InvoiceTranslations {
   kUhradeCelkem: string
   qrPlatba: string
   vcDph: string
+  /** forma úhrady (jen faktura) */
+  formaUhrady: string
+  uhradaPrevodem: string
+  uhradaHotove: string
+  /** věta pod součty u hotovostní úhrady */
+  uhradaHotoveVeta: string
   // Footer
   kontaktniUdaje: string
   supplierCountry: string
@@ -88,6 +94,10 @@ const cs: InvoiceTranslations = {
   kUhradeCelkem: 'K úhradě celkem',
   qrPlatba: 'QR Platba',
   vcDph: 'vč. DPH',
+  formaUhrady: 'Forma úhrady',
+  uhradaPrevodem: 'Převodem na účet',
+  uhradaHotove: 'Hotově',
+  uhradaHotoveVeta: 'Úhrada hotově.',
   kontaktniUdaje: 'Kontaktní údaje',
   supplierCountry: 'Česká republika',
 }
@@ -128,6 +138,10 @@ const sk: InvoiceTranslations = {
   kUhradeCelkem: 'K úhrade celkom',
   qrPlatba: 'QR Platba',
   vcDph: 'vr. DPH',
+  formaUhrady: 'Forma úhrady',
+  uhradaPrevodem: 'Prevodom na účet',
+  uhradaHotove: 'V hotovosti',
+  uhradaHotoveVeta: 'Úhrada v hotovosti.',
   kontaktniUdaje: 'Kontaktné údaje',
   supplierCountry: 'Česká republika',
 }
@@ -168,6 +182,10 @@ const de: InvoiceTranslations = {
   kUhradeCelkem: 'Gesamtbetrag',
   qrPlatba: 'QR-Zahlung',
   vcDph: 'inkl. MwSt.',
+  formaUhrady: 'Zahlungsart',
+  uhradaPrevodem: 'Überweisung',
+  uhradaHotove: 'Barzahlung',
+  uhradaHotoveVeta: 'Zahlung in bar.',
   kontaktniUdaje: 'Kontaktdaten',
   supplierCountry: 'Tschechische Republik',
 }
@@ -208,6 +226,10 @@ const pl: InvoiceTranslations = {
   kUhradeCelkem: 'Do zapłaty',
   qrPlatba: 'Płatność QR',
   vcDph: 'z VAT',
+  formaUhrady: 'Forma płatności',
+  uhradaPrevodem: 'Przelewem',
+  uhradaHotove: 'Gotówką',
+  uhradaHotoveVeta: 'Płatność gotówką.',
   kontaktniUdaje: 'Dane kontaktowe',
   supplierCountry: 'Republika Czeska',
 }

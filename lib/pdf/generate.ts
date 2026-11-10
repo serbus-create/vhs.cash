@@ -39,7 +39,7 @@ export async function generateInvoicePdf(
   const companyProfile: CompanyProfile | null = profileResult.data ?? null
 
   let qrCodeUrl: string | null = null
-  if (doc.type === 'faktura' && companyProfile?.iban) {
+  if (doc.type === 'faktura' && doc.payment_method !== 'hotove' && companyProfile?.iban) {
     qrCodeUrl = await _generateQrCodeUrl({
       number: doc.number,
       total_with_vat: doc.total_with_vat ?? 0,

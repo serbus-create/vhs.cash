@@ -12,6 +12,7 @@ import {
   COUNTED_DOCUMENT_TYPE,
   UNCOUNTED_INVOICE_STATUS_FILTER,
   isCountedInvoice,
+  PAYMENT_METHOD_LABELS,
 } from '@/lib/utils'
 import MonthNav from '@/components/month-nav'
 import { useUserRole } from '@/lib/useUserRole'
@@ -28,6 +29,7 @@ interface AccountingDoc {
   total_with_vat: number
   amount_czk: number | null
   paid_amount: number | null
+  payment_method: 'prevod' | 'hotove' | null
   company_profile_id: string | null
   clients: { name: string } | null
   company_profiles: { name: string; profile_type: string } | null
@@ -115,7 +117,7 @@ export default function AccountingPage() {
       supabase
         .from('documents')
         .select(
-          'id, number, status, issue_date, due_date, currency, total_with_vat, amount_czk, paid_amount, company_profile_id, clients(name), company_profiles(name, profile_type)',
+          'id, number, status, issue_date, due_date, currency, total_with_vat, amount_czk, paid_amount, payment_method, company_profile_id, clients(name), company_profiles(name, profile_type)',
         )
         .eq('workspace_id', workspaceId)
         .eq('type', COUNTED_DOCUMENT_TYPE)
@@ -429,6 +431,7 @@ export default function AccountingPage() {
                       <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Vystavovatel</th>
                       <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Vydáno</th>
                       <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Splatnost</th>
+                      <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Úhrada</th>
                       <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
                       <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Celkem (CZK)</th>
                       <th className="px-6 py-3" />
@@ -447,6 +450,7 @@ export default function AccountingPage() {
                             <td className="px-6 py-3 text-gray-600">{doc.company_profiles?.name ?? '—'}</td>
                             <td className="px-6 py-3 text-gray-500 whitespace-nowrap">{formatDate(doc.issue_date)}</td>
                             <td className="px-6 py-3 text-gray-500 whitespace-nowrap">{formatDate(doc.due_date)}</td>
+                            <td className="px-6 py-3 text-gray-600 whitespace-nowrap">{PAYMENT_METHOD_LABELS[doc.payment_method === 'hotove' ? 'hotove' : 'prevod']}</td>
                             <td className="px-6 py-3">
                               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLORS[ds] ?? 'bg-gray-100 text-gray-600'}`}>
                                 {STATUS_LABELS[ds] ?? ds}
@@ -484,7 +488,7 @@ export default function AccountingPage() {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={8} className="px-6 py-16 text-center text-gray-400 text-sm">
+                        <td colSpan={9} className="px-6 py-16 text-center text-gray-400 text-sm">
                           Žádné faktury pro {monthLabel(navDate.year, navDate.month).toLowerCase()}.
                         </td>
                       </tr>

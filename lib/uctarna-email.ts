@@ -13,6 +13,8 @@ export interface InvoiceEmailVars {
   iban?: string | null
   variableSymbol?: string | null
   qrCodeUrl?: string | null
+  /** forma úhrady; 'hotove' = bez platebního boxu a QR kódu */
+  paymentMethod?: 'prevod' | 'hotove'
 }
 
 interface InvoiceEmailI18n {
@@ -111,6 +113,13 @@ const i18nPl: InvoiceEmailI18n = {
 
 const INVOICE_EMAIL_I18N: Record<Lang, InvoiceEmailI18n> = { cs: i18nCs, sk: i18nCs, de: i18nDe, pl: i18nPl }
 
+const CASH_NOTE: Record<Lang, string> = {
+  cs: 'Fakturu uhradíte hotově.',
+  sk: 'Faktúru uhradíte v hotovosti.',
+  de: 'Die Rechnung wird in bar beglichen.',
+  pl: 'Fakturę uregulujecie gotówką.',
+}
+
 export function getInvoiceEmailSubject(number: string, lang: Lang = 'cs'): string {
   return INVOICE_EMAIL_I18N[lang].subject(number)
 }
@@ -119,6 +128,10 @@ export function getInvoiceEmailBodyText(vars: InvoiceEmailVars, lang: Lang = 'cs
   const i = INVOICE_EMAIL_I18N[lang]
   const { number, amount, dueDate, bankAccount, iban, variableSymbol } = vars
   const dateFormatted = formatDate(dueDate)
+
+  if (vars.paymentMethod === 'hotove') {
+    return `${i.bodyIntro(number)}\n\n${CASH_NOTE[lang]}\n\n${i.bodyOutro}`
+  }
 
   const paymentLines = [
     `${i.labelAmount}: ${formatCurrency(amount)}`,
@@ -133,6 +146,9 @@ export function getInvoiceEmailBodyText(vars: InvoiceEmailVars, lang: Lang = 'cs
 
 function buildPaymentBox(vars: InvoiceEmailVars, lang: Lang): string {
   const i = INVOICE_EMAIL_I18N[lang]
+  if (vars.paymentMethod === 'hotove') {
+    return `<p style="margin:24px 0;font-weight:600;color:#111111;">${CASH_NOTE[lang]}</p>`
+  }
   const { number, amount, dueDate, currency, amountEur, bankAccount, iban, variableSymbol, qrCodeUrl } = vars
   const amountCzkFormatted = formatCurrency(amount)
   const dateFormatted = formatDate(dueDate)

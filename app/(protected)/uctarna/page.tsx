@@ -23,6 +23,7 @@ interface IssuedInvoice {
   currency: string
   amount_czk: number | null
   variable_symbol: string | null
+  payment_method: 'prevod' | 'hotove'
   company_profile_id: string | null
   client_id: string | null
   clients: { name: string; email: string | null; country: string | null } | null
@@ -89,7 +90,7 @@ export default function UctarnaPage() {
       const [docsRes, profilesRes] = await Promise.all([
         supabase
           .from('documents')
-          .select('id, number, issue_date, due_date, total_with_vat, currency, amount_czk, variable_symbol, company_profile_id, client_id, clients(name, email, country)')
+          .select('id, number, issue_date, due_date, total_with_vat, currency, amount_czk, variable_symbol, payment_method, company_profile_id, client_id, clients(name, email, country)')
           .eq('workspace_id', workspaceId)
           .eq('type', 'faktura')
           .eq('status', 'issued')
@@ -115,6 +116,7 @@ export default function UctarnaPage() {
         currency: d.currency,
         amount_czk: d.amount_czk ?? null,
         variable_symbol: d.variable_symbol ?? null,
+        payment_method: d.payment_method === 'hotove' ? 'hotove' : 'prevod',
         company_profile_id: d.company_profile_id ?? null,
         client_id: d.client_id ?? null,
         clients: (Array.isArray(d.clients) ? d.clients[0] : d.clients) as IssuedInvoice['clients'],
@@ -150,9 +152,10 @@ export default function UctarnaPage() {
       bankAccount: profile?.bank_account ?? null,
       iban: profile?.iban ?? null,
       variableSymbol: doc.variable_symbol,
+      paymentMethod: doc.payment_method,
     }
 
-    const qrCodeUrl = profile?.iban
+    const qrCodeUrl = profile?.iban && doc.payment_method !== 'hotove'
       ? buildQrUrl(profile, { amount: doc.total_with_vat, currency: doc.currency ?? 'CZK', number: doc.number, variableSymbol: doc.variable_symbol })
       : null
 
@@ -479,13 +482,13 @@ export default function UctarnaPage() {
                               : formatCurrency(modal.doc.amount_czk ?? modal.doc.total_with_vat)
                           }
                         />
-                        {modal.profile?.bank_account && (
+                        {modal.doc.payment_method !== 'hotove' && modal.profile?.bank_account && (
                           <PaymentRow label="Číslo účtu" value={modal.profile.bank_account} />
                         )}
-                        {modal.profile?.iban && (
+                        {modal.doc.payment_method !== 'hotove' && modal.profile?.iban && (
                           <PaymentRow label="IBAN" value={modal.profile.iban} />
                         )}
-                        {modal.doc.variable_symbol && (
+                        {modal.doc.payment_method !== 'hotove' && modal.doc.variable_symbol && (
                           <PaymentRow label="Variabilní symbol" value={modal.doc.variable_symbol} />
                         )}
                         {modal.doc.due_date && (

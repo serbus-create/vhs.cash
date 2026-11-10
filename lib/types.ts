@@ -62,6 +62,7 @@ export interface Document {
   issue_date: string
   due_date: string | null
   variable_symbol: string | null
+  payment_method?: 'prevod' | 'hotove'
   tax_date: string | null
   status: DocumentStatus
   total_without_vat: number

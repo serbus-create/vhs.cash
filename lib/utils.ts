@@ -132,3 +132,15 @@ export function isCountedInvoice(doc: { type?: string | null; status: string }):
 
 export const isReceivableStatus = (status: string): boolean =>
   (RECEIVABLE_STATUSES as readonly string[]).includes(status)
+
+// ── Forma úhrady faktury ──
+/**
+ * Limit na hotovostní platbu v Kč: zákon č. 254/2004 Sb. (o omezení plateb v hotovosti).
+ * Od 7/2027 se očekává změna limitu na 10 000 eur.
+ */
+export const CASH_LIMIT_CZK = 270000
+
+export const PAYMENT_METHOD_LABELS = {
+  prevod: 'Převodem na účet',
+  hotove: 'Hotově',
+} as const

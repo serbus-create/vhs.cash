@@ -8,6 +8,7 @@ import type { Client, CompanyProfile, DocumentItem, DocumentStatus, DocumentType
 import { formatCurrency, TYPE_LABELS, STATUS_LABELS, calcDocumentTotals } from '@/lib/utils'
 import { useUserRole } from '@/lib/useUserRole'
 import OrderTermsSection from '@/components/order-terms-section'
+import PaymentMethodField from '@/components/payment-method-field'
 import OrderLinkSelect from '@/components/order-link-select'
 import { applyClientContact, initialOrderTerms, parseOrderTerms, isPriced, validateOrderTerms, buildOrderTermsPayload, missingLabel } from '@/lib/order-terms'
 
@@ -59,6 +60,8 @@ export default function EditDocumentPage() {
   const [dueDate, setDueDate] = useState('')
   const [taxDate, setTaxDate] = useState('')
   const [variableSymbol, setVariableSymbol] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<'prevod' | 'hotove'>('prevod')
+  const [exchangeRate, setExchangeRate] = useState<number | null>(null)
   const [items, setItems] = useState<LineItem[]>([newItem()])
   const [clients, setClients] = useState<Client[]>([])
   const [companyProfiles, setCompanyProfiles] = useState<CompanyProfile[]>([])
@@ -120,6 +123,8 @@ export default function EditDocumentPage() {
       setDueDate(doc.due_date ?? '')
       setTaxDate(doc.tax_date ?? '')
       setVariableSymbol(doc.variable_symbol ?? '')
+      setPaymentMethod(doc.payment_method === 'hotove' ? 'hotove' : 'prevod')
+      setExchangeRate(doc.exchange_rate ?? null)
       setCurrency(doc.currency ?? 'CZK')
       setDocDiscountPercent(doc.discount_percent ?? 0)
       setDocDiscountNote(doc.discount_note ?? '')
@@ -210,6 +215,7 @@ export default function EditDocumentPage() {
         due_date: docType === 'faktura' ? (dueDate || null) : null,
         tax_date: (docType === 'faktura' && isSro) ? (taxDate || null) : null,
         variable_symbol: variableSymbol || null,
+        ...(docType === 'faktura' ? { payment_method: paymentMethod } : {}),
         currency,
         total_without_vat: Math.round(totalWithoutVat * 100) / 100,
         total_with_vat: Math.round(totalWithVat * 100) / 100,
@@ -497,6 +503,13 @@ export default function EditDocumentPage() {
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#F04E12]"
                   />
                 </div>
+
+                <PaymentMethodField
+                  value={paymentMethod}
+                  onChange={setPaymentMethod}
+                  amountCzk={currency === 'CZK' ? totalWithVat : exchangeRate != null ? totalWithVat * exchangeRate : null}
+                  disabled={isReadOnly}
+                />
 
                 {isSro && (
                   <div>
