@@ -29,7 +29,11 @@
       "Bash(awk 'NR>1 {print $2}')",
       "Bash(xargs kill -9)",
       "Bash(grep -E \"\\\\.\\(tsx?|jsx?\\)$\")",
-      "Bash(grep *)"
+      "Bash(grep *)",
+      "Bash(git diff *)",
+      "Read(//tmp/**)",
+      "Bash(awk *)",
+      "Bash(supabase --version)"
     ]
   }
 }

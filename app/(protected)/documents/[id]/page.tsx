@@ -182,20 +182,26 @@ export default function EditDocumentPage() {
     setError('')
     setSaved(false)
 
-    // Dopočítat kurz při prvním přechodu do stavu issued / sent
+    // Při každém uložení vystavené/odeslané faktury přepočítat amount_czk z aktuální částky.
+    // Kurz se drží ke dni vystavení – existující se nemění, jinak se stáhne.
     const exchangeFields: { exchange_rate?: number; amount_czk?: number } = {}
     if (!priced) {
       exchangeFields.amount_czk = 0
-    } else if (['issued', 'sent'].includes(status) && !hasExchangeRate) {
-      if (currency === 'EUR' && issueDate) {
-        try {
-          const rateRes = await fetch(`/api/exchange-rate/${issueDate}`)
-          if (rateRes.ok) {
-            const { rate } = await rateRes.json() as { rate: number }
-            exchangeFields.exchange_rate = rate
-            exchangeFields.amount_czk = Math.round(totalWithVat * rate * 100) / 100
-          }
-        } catch { /* nekritická chyba */ }
+    } else if (['issued', 'sent'].includes(status)) {
+      if (currency === 'EUR') {
+        let rate: number | null = exchangeRate != null && exchangeRate !== 1 ? exchangeRate : null
+        if (rate == null && issueDate) {
+          try {
+            const rateRes = await fetch(`/api/exchange-rate/${issueDate}`)
+            if (rateRes.ok) {
+              rate = (await rateRes.json() as { rate: number }).rate
+            }
+          } catch { /* nekritická chyba */ }
+        }
+        if (rate != null) {
+          exchangeFields.exchange_rate = rate
+          exchangeFields.amount_czk = Math.round(totalWithVat * rate * 100) / 100
+        }
       } else if (currency === 'CZK') {
         exchangeFields.exchange_rate = 1
         exchangeFields.amount_czk = Math.round(totalWithVat * 100) / 100
@@ -229,7 +235,10 @@ export default function EditDocumentPage() {
       .eq('id', docId)
 
     if (docErr) { setError(docErr.message); setSaving(false); return }
-    if (exchangeFields.exchange_rate !== undefined) setHasExchangeRate(true)
+    if (exchangeFields.exchange_rate !== undefined) {
+      setExchangeRate(exchangeFields.exchange_rate)
+      setHasExchangeRate(true)
+    }
     if (isOrder) {
       const saved = buildOrderTermsPayload(orderTerms, existingTermsValues)
       setExistingTermsValues(saved.terms_values)
